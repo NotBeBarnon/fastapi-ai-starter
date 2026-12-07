@@ -10,7 +10,6 @@ import httpx
 from fastapi import FastAPI
 from tortoise import Tortoise
 
-from src.faster.routers.rag.models import KnowledgeChunk, KnowledgeDoc
 from src.faster.routers.rag.routers import rag_router
 from src.faster.routers.users.models import User
 from src.my_tools.password_tool import hash_password

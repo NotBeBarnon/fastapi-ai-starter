@@ -71,7 +71,13 @@
 
 ### ⚡ 30 秒极速体验（Docker）
 
-一条命令启动整个后端，零配置：
+启动前先生成私有 JWT 密钥，并写入不提交 Git 的 `.env` 文件：
+
+```shell
+python -c "import secrets; from pathlib import Path; p=Path('.env'); p.open('a').write('\nFS_JWT_SECRET=' + secrets.token_hex(32) + '\n')"
+```
+
+然后启动整个后端：
 
 ```shell
 docker compose up -d
@@ -104,7 +110,10 @@ pip install -e ".[dev]"
 
 # 3. 修改 project_env 中的数据库地址 / 账号 / 密码
 
-# 4. 启动（typer 命令）
+# 4. 设置 JWT 私钥（生产环境应保存到密钥管理系统）
+$env:FS_JWT_SECRET = python -c "import secrets; print(secrets.token_hex(32))"
+
+# 5. 启动（typer 命令）
 python main.py run            # 默认监听 0.0.0.0:8080
 python main.py run --reload   # 开发热重载
 ```
@@ -471,3 +480,12 @@ docker build -t [tag] -f ./docker/build_dockerfile .   # 打包编译产物为�
 
 > **2.0.0 重大重构（2026-05）**：升级到 Python 3.12，全栈依赖迁移到当前主版本。详见 [CHANGELOG.md](./CHANGELOG.md)。
 > 老代码仍部署在 Python 3.9 的，请保留 `1.x` 分支或回退 commit。
+
+
+## 安全配置与部署注意事项
+
+- 启动必须设置 `FS_JWT_SECRET`（至少 32 字节的随机私钥）。本地可写入 `project_env`，Docker Compose 通过 `.env` 注入。重启应复用同一私钥，多实例必须共享；更换私钥会使已有令牌失效。
+- 默认不启用 API Key。需要机器签发令牌时，在 `[myproject.security.api_keys.<name>]` 中配置私有 `key` 和 `role = "admin"`；不要提交真实密钥。`POST /security/token` 必须携带管理员 `X-API-Key`。普通用户使用 `/user/login`。
+- `/llm/*` 要求 Bearer JWT，对话接口有滑动窗口限流；`/tasks/*` 要求管理员 JWT。
+- Docker 镜像包含仓库内 `admin/dist`，修改前端后需先构建后台。上传文件保存在 Compose 的 `uploads_data` 卷中。
+- RAG 当前采用进程内索引，多进程部署前需要接入共享向量数据库。流式 LLM 暂不具备普通调用的供应商降级机制。

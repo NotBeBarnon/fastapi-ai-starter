@@ -11,6 +11,7 @@ services:
     image: fastsample:latest
     environment:
       HTTP_API_LISTEN_HOST: 0.0.0.0
+      FS_JWT_SECRET: ${FS_JWT_SECRET:?Set FS_JWT_SECRET in .env to a private random secret of at least 32 bytes}
       # MySQL（环境变量别名见 src/settings.py AppSettings）
       FASTSAMPLE_DATABASE_HOST: mysql
       FASTSAMPLE_DATABASE_PORT: "3306"
@@ -25,6 +26,8 @@ services:
       FS_AUTO_SCHEMA: "true"
     ports:
       - "8080:8080"
+    volumes:
+      - uploads_data:/app/uploads
     depends_on:
       mysql:
         condition: service_healthy
@@ -72,3 +75,4 @@ services:
 volumes:
   mysql_data:
   redis_data:
+  uploads_data:

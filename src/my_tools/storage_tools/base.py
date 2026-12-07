@@ -77,3 +77,4 @@ class StorageBackend(abc.ABC):
 
     async def aclose(self) -> None:
         """释放连接池等资源（可选）。"""
+        return None

@@ -93,7 +93,7 @@ class SecurityRateLimitConfig(BaseModel):
 class SecurityConfig(BaseModel):
     auth_enabled: bool = True
     api_keys: dict[str, SecurityAPIKeyConfig] = Field(default_factory=dict)
-    jwt_secret: str = "fast-sample-secret-change-me"
+    jwt_secret: str = ""
     jwt_algorithm: str = "HS256"
     jwt_expire_seconds: int = 3600
     rate_limit: SecurityRateLimitConfig = Field(default_factory=SecurityRateLimitConfig)
@@ -134,6 +134,7 @@ class AppSettings(BaseSettings):
     FS_KAFKA_SERVICE: str | None = None
     FS_KAFKA_ENABLED: bool | None = None
     FS_AUTO_SCHEMA: bool | None = None
+    FS_JWT_SECRET: str | None = None
 
     # 对象存储 S3 密钥（backend=s3 时通过环境变量注入，勿写入仓库）
     FS_S3_ACCESS_KEY: str | None = None
@@ -203,6 +204,13 @@ STORAGE_CONFIG = _storage_cfg.model_dump()
 
 # 安全配置（API Key / JWT / 限流）
 SECURITY_CONFIG: dict = SecurityConfig(**_PROJECT_CONFIG.get("security", {})).model_dump()
+if settings.FS_JWT_SECRET is not None:
+    SECURITY_CONFIG["jwt_secret"] = settings.FS_JWT_SECRET
+if (
+    len(SECURITY_CONFIG["jwt_secret"].encode()) < 32
+    or SECURITY_CONFIG["jwt_secret"] == "fast-sample-secret-change-me"
+):
+    raise ValueError("Set FS_JWT_SECRET to a private random secret of at least 32 bytes before starting")
 
 # LLM 配置
 from src.my_tools.llm_tools.config import LLMConfig, LLMProvider  # noqa: E402

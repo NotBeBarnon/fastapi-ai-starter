@@ -1,12 +1,14 @@
 # @Description : 后台任务路由（列表 / 手动触发 / 状态查询 / SSE 进度订阅 / 调度控制）
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
+
+from src.my_tools.security_tools.auth import require_jwt_role
 
 __all__ = ("tasks_router",)
 
-tasks_router = APIRouter(prefix="/tasks", tags=["tasks"])
+tasks_router = APIRouter(prefix="/tasks", tags=["tasks"], dependencies=[Depends(require_jwt_role("admin"))])
 
 
 class TriggerRequest(BaseModel):

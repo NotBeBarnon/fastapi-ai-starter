@@ -28,12 +28,13 @@ WORKDIR /app
 
 # 非 root 运行（logs 目录供 loguru 文件 sink 写入，可挂 volume 持久化）
 RUN useradd --create-home --shell /usr/sbin/nologin appuser \
-    && mkdir -p /app/logs \
-    && chown appuser:appuser /app/logs
+    && mkdir -p /app/logs /app/uploads \
+    && chown appuser:appuser /app/logs /app/uploads
 
 COPY --from=builder /opt/venv /opt/venv
 COPY src/ src/
 COPY main.py pyproject.toml ./
+COPY admin/dist/ admin/dist/
 
 USER appuser
 EXPOSE 8080

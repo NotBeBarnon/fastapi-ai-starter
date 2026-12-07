@@ -42,6 +42,7 @@ jobs:
       - name: Run unit tests
         env:
           PYTHONPATH: .
+          FS_JWT_SECRET: ci-only-secret-for-tests-do-not-deploy-123456
         run: |
           status=0
           for f in test/unit/test_*.py; do

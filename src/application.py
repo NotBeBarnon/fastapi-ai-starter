@@ -16,11 +16,10 @@ def run(
 ) -> None:
     import uvicorn
 
-    from .faster import fast_app
     from .settings import HTTP_API_LISTEN_HOST, HTTP_API_LISTEN_PORT
 
     uvicorn.run(
-        fast_app,
+        "src.faster.apps:fast_app",
         host=host or HTTP_API_LISTEN_HOST,
         port=port or HTTP_API_LISTEN_PORT,
         reload=reload,

@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from collections.abc import Coroutine
-from typing import Any, Optional
+from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from loguru import logger
@@ -32,8 +32,8 @@ async def _safe(coro: Coroutine) -> Any:
 
 
 class UserUpdateRequest(BaseModel):
-    role: Optional[str] = Field(default=None, description="角色：user / admin")
-    is_active: Optional[bool] = Field(default=None, description="是否启用")
+    role: str | None = Field(default=None, description="角色：user / admin")
+    is_active: bool | None = Field(default=None, description="是否启用")
 
     model_config = {"json_schema_extra": {"example": {"role": "user", "is_active": True}}}
 
@@ -42,9 +42,9 @@ class UserUpdateRequest(BaseModel):
 async def list_users(
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
-    username: Optional[str] = Query(None, description="按用户名模糊搜索"),
-    role: Optional[str] = Query(None, description="按角色过滤"),
-    is_active: Optional[bool] = Query(None, description="按启用状态过滤"),
+    username: str | None = Query(None, description="按用户名模糊搜索"),
+    role: str | None = Query(None, description="按角色过滤"),
+    is_active: bool | None = Query(None, description="按启用状态过滤"),
 ) -> dict:
     qs = User.all()
     if username:
@@ -69,7 +69,7 @@ async def update_user(
     try:
         user = await _safe(User.get(id=user_id))
     except DoesNotExist:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "User not found")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "User not found") from None
 
     current_id: int = payload.get("uid", 0)
     if user_id == current_id and body.is_active is False:

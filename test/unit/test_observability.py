@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).parents[2]))
 
 from src.my_tools.llm_tools import LLMConfig, LLMGateway, LLMMessage, LLMProvider, LLMResponse, LLMUsage, ProviderType
 from src.my_tools.observability.health import (
+    STATUS_DISABLED,
     STATUS_DOWN,
     STATUS_UP,
     ComponentHealth,
@@ -241,7 +242,9 @@ async def test_build_app_health():
         healthy = await build_app_health(state, include_kafka=False)
     assert healthy["status"] == STATUS_UP
     names = {c["name"] for c in healthy["components"]}
-    assert names == {"database", "redis", "llm"}
+    assert names == {"database", "redis", "llm", "storage"}
+    storage = next(c for c in healthy["components"] if c["name"] == "storage")
+    assert storage["status"] == STATUS_DISABLED
 
     with patch("src.my_tools.observability.health.check_database", side_effect=db_down):
         broken = await build_app_health(state, include_kafka=False)

@@ -63,7 +63,7 @@ class EmbeddingService:
     - 若网关无可用 provider，降级为伪向量（打 warning）。
     """
 
-    def __init__(self, llm_gateway: "LLMGateway | None" = None, *, provider: str | None = None, model: str | None = None):
+    def __init__(self, llm_gateway: LLMGateway | None = None, *, provider: str | None = None, model: str | None = None):
         self._llm = llm_gateway
         self._provider = provider
         self._model = model

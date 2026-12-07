@@ -5,7 +5,7 @@ import contextlib
 import re
 import uuid
 from collections.abc import Coroutine
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import PurePosixPath
 from typing import Any
 from urllib.parse import quote
@@ -91,7 +91,7 @@ def _sanitize_filename(name: str) -> str:
 
 def _build_key(owner_id: int, filename: str) -> str:
     """生成对象键：users/<uid>/<YYYYMMDD>/<uuid>_<filename>。"""
-    day = datetime.now(tz=timezone.utc).strftime("%Y%m%d")
+    day = datetime.now(tz=UTC).strftime("%Y%m%d")
     safe = _sanitize_filename(filename)
     return f"users/{owner_id}/{day}/{uuid.uuid4().hex}_{safe}"
 

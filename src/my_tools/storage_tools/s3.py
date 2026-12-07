@@ -13,10 +13,10 @@
 #   3. 业务路由完全不变，StorageBackend 接口一致。
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from urllib.parse import quote
 
-from .base import StoredObject, StorageBackend, StorageError
+from .base import StorageBackend, StorageError, StoredObject
 
 try:  # aioboto3 为可选依赖
     import aioboto3  # type: ignore
@@ -80,7 +80,7 @@ class S3Storage(StorageBackend):
     def _to_object(key: str, head: dict, url: str) -> StoredObject:
         last = head.get("LastModified")
         if isinstance(last, datetime) and last.tzinfo is None:
-            last = last.replace(tzinfo=timezone.utc)
+            last = last.replace(tzinfo=UTC)
         return StoredObject(
             key=key,
             size=int(head.get("ContentLength", 0)),

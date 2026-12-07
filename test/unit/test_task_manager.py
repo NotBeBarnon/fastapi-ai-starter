@@ -10,6 +10,8 @@ from fastapi import FastAPI
 from src.faster.routers.tasks import tasks_router
 from src.my_tools.schedule_tasks import TaskManager, TaskRun
 from src.my_tools.schedule_tasks.examples import register_example_tasks
+from src.my_tools.security_tools import create_token
+from src.settings import SECURITY_CONFIG
 
 
 async def _consume(stream, timeout: float = 5.0) -> str:
@@ -210,7 +212,7 @@ async def test_router_flow():
     manager.start()
     app = build_app(manager)
     try:
-        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test", headers={"Authorization": "Bearer " + create_token({"sub": "admin", "role": "admin"}, SECURITY_CONFIG["jwt_secret"])}) as client:
             r = await client.get("/tasks")
             assert r.status_code == 200
             assert any(t["name"] == "progress_demo" for t in r.json()["tasks"])
@@ -249,7 +251,7 @@ async def test_router_sse():
     register_example_tasks(manager)
     app = build_app(manager)
     try:
-        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test", headers={"Authorization": "Bearer " + create_token({"sub": "admin", "role": "admin"}, SECURITY_CONFIG["jwt_secret"])}) as client:
             accepted = await client.post("/tasks/progress_demo/trigger", json={"task_kwargs": {"steps": 2, "interval": 0.03}})
             run_id = accepted.json()["run"]["run_id"]
 

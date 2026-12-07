@@ -24,3 +24,8 @@ venv/
 Jenkinsfile
 CHANGELOG.md
 README.md
+!admin/dist/
+!admin/dist/**
+admin/node_modules/
+uploads/
+project_env

@@ -1,13 +1,14 @@
 # @Description : LLM 网关示例路由
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from src.my_tools.llm_tools import LLMMessage
+from src.my_tools.security_tools import rate_limit, verify_jwt
 from src.my_tools.sse_tools import SSEStream
 
-llm_router = APIRouter(prefix="/llm", tags=["llm"])
+llm_router = APIRouter(prefix="/llm", tags=["llm"], dependencies=[Depends(verify_jwt)])
 
 
 class ChatRequest(BaseModel):
@@ -33,7 +34,7 @@ async def llm_health(request: Request):
     return llm.health_check()
 
 
-@llm_router.post("/chat")
+@llm_router.post("/chat", dependencies=[Depends(rate_limit())])
 async def llm_chat(request: Request, body: ChatRequest):
     """
     对话接口（支持流式和非流式）。

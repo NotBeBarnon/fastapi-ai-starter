@@ -44,7 +44,11 @@ if _ADMIN_DIST.is_dir():
 
     @fast_app.get("/admin/{full_path:path}", include_in_schema=False)
     async def serve_admin_spa(full_path: str) -> FileResponse:
-        file_candidate = _ADMIN_DIST / full_path
+        file_candidate = (_ADMIN_DIST / full_path).resolve()
+        if not file_candidate.is_relative_to(_ADMIN_DIST.resolve()):
+            from fastapi import HTTPException
+
+            raise HTTPException(status_code=404, detail="Not found")
         # 静态文件（js/css/图片等）直接返回
         if full_path and file_candidate.is_file():
             return FileResponse(str(file_candidate))

@@ -69,7 +69,7 @@ class RagService:
 
     def __init__(
         self,
-        llm_gateway: "LLMGateway | None",
+        llm_gateway: LLMGateway | None,
         vector_store: VectorStore,
         config: RagServiceConfig | None = None,
     ) -> None:
@@ -122,7 +122,7 @@ class RagService:
 
         vectors = await self._embed.embed(chunks)
         # 持久化
-        for idx, (chunk_text_val, vec) in enumerate(zip(chunks, vectors)):
+        for idx, (chunk_text_val, vec) in enumerate(zip(chunks, vectors, strict=True)):
             chunk_obj = await chunk_model_save(
                 chunk_index=idx,
                 content=chunk_text_val,

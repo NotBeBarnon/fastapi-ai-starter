@@ -26,9 +26,12 @@ class TokenResponse(BaseModel):
     expires_in: int
 
 
-@security_router.post("/token", summary="签发 JWT（演示用）", response_model=TokenResponse)
+@security_router.post(
+    "/token", summary="签发 JWT（管理员 API Key）", response_model=TokenResponse,
+    dependencies=[Depends(require_api_key("admin"))],
+)
 async def issue_token(body: TokenRequest) -> TokenResponse:
-    """演示端点：生产环境请改为登录接口（校验用户名密码后）再签发。"""
+    """受信任的管理员 API Key 才能签发令牌；用户登录请使用 /user/login。"""
     token = create_token(
         {"sub": body.subject, "role": body.role},
         SECURITY_CONFIG["jwt_secret"],

@@ -5,11 +5,11 @@ import asyncio
 import hashlib
 import os
 import shutil
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import quote
 
-from .base import StoredObject, StorageBackend, StorageError
+from .base import StorageBackend, StorageError, StoredObject
 
 
 class LocalStorage(StorageBackend):
@@ -32,7 +32,7 @@ class LocalStorage(StorageBackend):
         """把对象键解析为安全的绝对路径，拦截目录穿越。"""
         key = key.lstrip("/")
         target = (self.root / key).resolve()
-        if not str(target).startswith(str(self.root)):
+        if not target.is_relative_to(self.root):
             raise StorageError(f"invalid key (path traversal blocked): {key}")
         return target
 
@@ -47,7 +47,7 @@ class LocalStorage(StorageBackend):
             size=stat.st_size,
             content_type="application/octet-stream",
             etag=hashlib.md5(f"{rel}:{stat.st_size}:{stat.st_mtime_ns}".encode()).hexdigest(),
-            last_modified=datetime.fromtimestamp(stat.st_mtime, tz=timezone.utc),
+            last_modified=datetime.fromtimestamp(stat.st_mtime, tz=UTC),
             url=f"{self.url_prefix}/{quote(rel)}",
         )
 

@@ -19,8 +19,12 @@ from src.my_tools.security_tools import (
 from src.settings import SECURITY_CONFIG
 
 SECRET = SECURITY_CONFIG["jwt_secret"]
-ADMIN_KEY = SECURITY_CONFIG["api_keys"]["admin"]["key"]
-DEMO_KEY = SECURITY_CONFIG["api_keys"]["demo"]["key"]
+ADMIN_KEY = "test-admin-key"
+DEMO_KEY = "test-user-key"
+SECURITY_CONFIG["api_keys"] = {
+    "admin": {"key": ADMIN_KEY, "role": "admin"},
+    "demo": {"key": DEMO_KEY, "role": "user"},
+}
 
 
 def build_app() -> FastAPI:
@@ -195,7 +199,12 @@ async def test_api_key_flow():
 async def test_jwt_flow():
     print("\nTest 9: JWT 签发 -> /me 回读 / 无 token / 坏 token")
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=build_app()), base_url="http://test") as client:
-        issued = await client.post("/security/token", json={"subject": "alice", "role": "admin", "expires_seconds": 60})
+        body = {"subject": "alice", "role": "admin", "expires_seconds": 60}
+        anonymous = await client.post("/security/token", json=body)
+        assert anonymous.status_code == 401
+        ordinary = await client.post("/security/token", json=body, headers={"X-API-Key": DEMO_KEY})
+        assert ordinary.status_code == 403
+        issued = await client.post("/security/token", json=body, headers={"X-API-Key": ADMIN_KEY})
         assert issued.status_code == 200
         token = issued.json()["access_token"]
 

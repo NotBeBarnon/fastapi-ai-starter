@@ -137,17 +137,12 @@ allowed_extensions = []
 
 [myproject.security]
 auth_enabled = true
-jwt_secret = "fast-sample-secret-change-me"
+# Required: supply a private random secret through FS_JWT_SECRET.
+jwt_secret = ""
 jwt_algorithm = "HS256"
 jwt_expire_seconds = 3600
 
-[myproject.security.api_keys.admin]
-key = "fs-admin-key-123456"
-role = "admin"
-
-[myproject.security.api_keys.demo]
-key = "fs-demo-key-654321"
-role = "user"
+# API keys are disabled by default. Configure private keys explicitly if needed.
 
 [myproject.security.rate_limit]
 enabled = true
